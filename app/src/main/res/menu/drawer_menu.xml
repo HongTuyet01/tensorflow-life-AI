@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_students"
+        android:title="Quản lý học sinh"
+        android:icon="@android:drawable/ic_menu_manage" />
+    <item
+        android:id="@+id/nav_history"
+        android:title="Lịch sử phân tích"
+        android:icon="@android:drawable/ic_menu_recent_history" />
+    <item
+        android:id="@+id/nav_alerts"
+        android:title="Cảnh báo / Thông báo"
+        android:icon="@android:drawable/ic_dialog_alert" />
+    <item
+        android:id="@+id/nav_settings"
+        android:title="Cài đặt"
+        android:icon="@android:drawable/ic_menu_preferences" />
+    <item
+        android:id="@+id/nav_about"
+        android:title="Giới thiệu"
+        android:icon="@android:drawable/ic_menu_info_details" />
+</menu>
+

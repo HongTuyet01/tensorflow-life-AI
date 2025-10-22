@@ -1,0 +1,11 @@
+<resources>
+    <!-- Vietnamese translations for emotion labels -->
+    <string name="label_surprise">Ngạc nhiên</string>
+    <string name="label_sad">Buồn</string>
+    <string name="label_neutral">Bình thường</string>
+    <string name="label_happy">Vui</string>
+    <string name="label_fear">Sợ hãi</string>
+    <string name="label_disgust">Ghê tởm</string>
+    <string name="label_angry">Tức giận</string>
+</resources>
+

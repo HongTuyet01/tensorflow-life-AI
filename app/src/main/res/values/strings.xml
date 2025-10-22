@@ -1,0 +1,118 @@
+<resources>
+    <string name="app_name" translatable="false">AI3</string>
+    <string name="nav_open" translatable="false">Mở</string>
+    <string name="nav_close" translatable="false">Đóng</string>
+    <string name="title_students" translatable="false">Quản lý học sinh</string>
+    <string name="title_history" translatable="false">Lịch sử phân tích</string>
+    <string name="title_alerts" translatable="false">Cảnh báo / Thông báo</string>
+    <string name="title_settings" translatable="false">Cài đặt</string>
+    <string name="title_about" translatable="false">Giới thiệu</string>
+
+    <!-- settings labels -->
+    <string name="setting_auto_capture" translatable="false">Bật chụp tự động</string>
+    <string name="setting_enable_alerts" translatable="false">Bật cảnh báo (negative emotions)</string>
+
+    <!-- capture strings -->
+    <string name="saved_count" translatable="false">Saved: %1$d</string>
+    <string name="saved_count_zero" translatable="false">Saved: 0</string>
+    <string name="no_preview" translatable="false">No preview available</string>
+    <string name="detecting" translatable="false">Detecting…</string>
+    <string name="no_face_detected" translatable="false">No face detected, try again</string>
+    <string name="face_too_small" translatable="false">Face too small, try again</string>
+    <string name="saved_one" translatable="false">Saved %1$s</string>
+    <string name="save_failed" translatable="false">Save failed</string>
+    <string name="detection_failed" translatable="false">Detection failed</string>
+    <string name="camera_permission_required" translatable="false">Camera permission required</string>
+
+    <!-- student detail strings -->
+    <string name="student_history" translatable="false">Lịch sử phân tích:</string>
+    <string name="student_faces" translatable="false">Ảnh khuôn mặt:</string>
+
+    <!-- main activity UI strings -->
+    <string name="emotion_default_emoji" translatable="false">🙂</string>
+    <string name="emotion_default_label" translatable="false">neutral</string>
+    <string name="btn_start" translatable="false">Start</string>
+    <string name="btn_stop" translatable="false">Stop</string>
+    <string name="btn_auto_off" translatable="false">Auto: Off</string>
+    <string name="btn_auto_on" translatable="false">Auto: On</string>
+    <string name="status_idle" translatable="false">Status: idle</string>
+    <string name="status_saving" translatable="false">Status: saving photo…</string>
+    <string name="status_starting" translatable="false">Status: starting</string>
+    <string name="status_running" translatable="false">Status: running</string>
+    <string name="status_failed_start" translatable="false">Status: failed to start camera</string>
+    <string name="status_alert" translatable="false">Alert: %1$s</string>
+
+    <!-- other messages -->
+    <string name="model_load_fail" translatable="false">Model not found in assets/models/ - place .tflite and labels.txt there</string>
+    <string name="start_camera_first" translatable="false">Start camera first</string>
+
+    <!-- capture UI (Vietnamese) -->
+    <string name="btn_done_vn" translatable="false">Xong</string>
+    <string name="btn_capture_vn" translatable="false">Chụp</string>
+
+    <!-- added strings for layout -->
+    <string name="btn_flip" translatable="false">Flip</string>
+    <string name="btn_auto" translatable="false">Auto</string>
+    <string name="debug_initial" translatable="false">debug: —</string>
+    <string name="saved_file_placeholder" translatable="false">Saved file</string>
+
+    <!-- Toast and status messages -->
+    <string name="model_loaded" translatable="false">Model loaded</string>
+    <string name="stop_recording_switch_camera" translatable="false">Stop recording before switching camera</string>
+    <string name="no_camera_available" translatable="false">No camera available on device</string>
+    <string name="recording_saved" translatable="false">Saved: %1$s</string>
+    <string name="recording_failed" translatable="false">Recording failed: %1$s</string>
+
+    <!-- debug and formatted messages -->
+    <string name="debug_created" translatable="false">debug: created</string>
+    <string name="debug_switched_camera" translatable="false">debug: switched camera</string>
+    <string name="debug_switch_failed" translatable="false">debug: switch failed: %1$s</string>
+    <string name="debug_requested_camera_permission" translatable="false">debug: requested camera permission</string>
+    <string name="debug_classifier_preview_only" translatable="false">debug: classifier null -> preview-only</string>
+    <string name="debug_camera_provider_received" translatable="false">debug: cameraProvider received</string>
+    <string name="debug_camera_provider_failed" translatable="false">debug: cameraProvider failed: %1$s</string>
+    <string name="debug_has_back_camera" translatable="false">debug: has back camera</string>
+    <string name="debug_using_front_camera" translatable="false">debug: using front camera</string>
+    <string name="debug_has_front_camera" translatable="false">debug: has front camera</string>
+    <string name="debug_using_back_camera" translatable="false">debug: using back camera</string>
+    <string name="debug_no_camera_available" translatable="false">debug: no camera available</string>
+    <string name="debug_hascamera_failed" translatable="false">debug: hasCamera check failed: %1$s</string>
+    <string name="debug_implmode_set" translatable="false">debug: set ImplementationMode via reflection</string>
+    <string name="debug_setsurface_provider_called" translatable="false">debug: setSurfaceProvider called</string>
+    <string name="debug_setsurface_provider_failed" translatable="false">debug: setSurfaceProvider failed: %1$s</string>
+    <string name="debug_preview_no_analysis" translatable="false">debug: preview bound (no analysis)</string>
+    <string name="debug_bind_preview_failed" translatable="false">debug: bind preview failed: %1$s</string>
+    <string name="debug_lifecycle_fallback_bound" translatable="false">debug: fallback LifecycleCameraController bound</string>
+    <string name="debug_lifecycle_fallback_failed" translatable="false">debug: LifecycleCameraController fallback failed: %1$s</string>
+    <string name="debug_camera_analysis_bound" translatable="false">debug: camera + analysis bound</string>
+    <string name="debug_bind_camera_failed" translatable="false">debug: bind camera failed: %1$s</string>
+    <string name="debug_fallback_camera_bound" translatable="false">debug: fallback camera bound</string>
+    <string name="debug_fallback_bind_failed" translatable="false">debug: fallback bind failed: %1$s</string>
+    <string name="debug_recording_started" translatable="false">debug: recording started</string>
+    <string name="debug_recording_finished" translatable="false">debug: recording finished</string>
+
+    <!-- alert format -->
+    <string name="alert_face_emotion" translatable="false">Alert: face=%1$s emotion=%2$s</string>
+
+    <!-- additional status and error messages -->
+    <string name="checking_cameras" translatable="false">Checking available cameras...</string>
+    <string name="setting_preview_surface" translatable="false">Setting preview surface...</string>
+    <string name="failed_set_preview_surface" translatable="false">Failed to set preview surface: %1$s</string>
+    <string name="failed_bind_preview" translatable="false">Failed to bind preview: %1$s</string>
+    <string name="failed_bind_camera" translatable="false">Failed to bind camera: %1$s</string>
+    <string name="fallback_bind_failed" translatable="false">Fallback bind failed: %1$s</string>
+    <string name="failed_start_recording" translatable="false">Failed to start recording: %1$s</string>
+    <string name="failed_stop_recording" translatable="false">Failed to stop recording: %1$s</string>
+    <string name="face_detector_unavailable" translatable="false">Face detector unavailable</string>
+    <string name="audio_permission_required" translatable="false">Audio permission is required to record videos</string>
+
+    <!-- Display strings for model labels (set to Vietnamese for default/UI) -->
+    <string name="label_surprise">Ngạc nhiên</string>
+    <string name="label_sad">Buồn</string>
+    <string name="label_neutral">Bình thường</string>
+    <string name="label_happy">Vui</string>
+    <string name="label_fear">Sợ hãi</string>
+    <string name="label_disgust">Ghê tởm</string>
+    <string name="label_angry">Tức giận</string>
+
+</resources>
