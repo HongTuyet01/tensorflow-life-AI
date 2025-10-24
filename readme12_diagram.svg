@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200" height="900" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .box { fill:#f6f9ff; stroke:#2b6cb0; stroke-width:2; rx:8; }
+    .text { font-family: Arial, sans-serif; font-size:14px; fill:#1a202c; }
+    .title { font-weight:bold; font-size:16px; }
+    .arrow { stroke:#2b6cb0; stroke-width:2; fill:none; marker-end: url(#arrowhead);} 
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2b6cb0" />
+    </marker>
+  </defs>
+
+  <!-- Idea -->
+  <rect x="50" y="30" width="260" height="60" class="box"/>
+  <text x="180" y="60" text-anchor="middle" class="text title">Ý tưởng & Mục tiêu</text>
+  <text x="180" y="78" text-anchor="middle" class="text">(App: face emotion detection)</text>
+
+  <!-- Data collection -->
+  <rect x="350" y="30" width="260" height="60" class="box"/>
+  <text x="480" y="55" text-anchor="middle" class="text title">Thu thập dữ liệu</text>
+  <text x="480" y="73" text-anchor="middle" class="text">(Kaggle, StudentCapture)</text>
+
+  <!-- Preprocess -->
+  <rect x="650" y="30" width="260" height="60" class="box"/>
+  <text x="780" y="55" text-anchor="middle" class="text title">Tiền xử lý</text>
+  <text x="780" y="73" text-anchor="middle" class="text">(detect → crop → resize → augment)</text>
+
+  <!-- train -->
+  <rect x="50" y="140" width="360" height="80" class="box"/>
+  <text x="230" y="170" text-anchor="middle" class="text title">Huấn luyện (Keras)</text>
+  <text x="230" y="190" text-anchor="middle" class="text">Transfer learning / MobileNetV2</text>
+
+  <!-- convert -->
+  <rect x="460" y="140" width="360" height="80" class="box"/>
+  <text x="640" y="170" text-anchor="middle" class="text title">Convert → TFLite</text>
+  <text x="640" y="190" text-anchor="middle" class="text">(float / dynamic / full-int)</text>
+
+  <!-- app integration -->
+  <rect x="50" y="280" width="360" height="100" class="box"/>
+  <text x="230" y="310" text-anchor="middle" class="text title">Tích hợp vào App</text>
+  <text x="230" y="330" text-anchor="middle" class="text">(assets/models/model_unquant.tflite)</text>
+  <text x="230" y="348" text-anchor="middle" class="text">TFLiteClassifier → ProcessFrameAnalyzer</text>
+
+  <!-- runtime -->
+  <rect x="460" y="280" width="360" height="100" class="box"/>
+  <text x="640" y="305" text-anchor="middle" class="text title">Runtime</text>
+  <text x="640" y="325" text-anchor="middle" class="text">CameraX / ML Kit FaceDetector</text>
+  <text x="640" y="343" text-anchor="middle" class="text">Inference → overlay → history</text>
+
+  <!-- storage & alerts -->
+  <rect x="260" y="440" width="360" height="80" class="box"/>
+  <text x="440" y="470" text-anchor="middle" class="text title">Lưu trữ & Cảnh báo</text>
+  <text x="440" y="490" text-anchor="middle" class="text">HistoryManager → files/emotion_history/</text>
+
+  <!-- arrows top row -->
+  <path d="M310 60 L350 60" class="arrow"/>
+  <path d="M610 60 L650 60" class="arrow"/>
+
+  <!-- arrows between rows -->
+  <path d="M230 110 L230 140" class="arrow"/>
+  <path d="M640 220 L640 280" class="arrow"/>
+
+  <!-- arrows left-to-right between train and convert -->
+  <path d="M410 180 L460 180" class="arrow"/>
+
+  <!-- arrows from app & runtime to storage -->
+  <path d="M230 380 L320 440" class="arrow"/>
+  <path d="M640 380 L610 440" class="arrow"/>
+
+  <!-- bottom notes -->
+  <text x="600" y="560" class="text">Model info: input=224x224x3, output=7 classes, type=float32</text>
+  <text x="600" y="580" class="text">labels.txt: surprise, sad, neutral, happy, fear, disgust, angry</text>
+
+</svg>
