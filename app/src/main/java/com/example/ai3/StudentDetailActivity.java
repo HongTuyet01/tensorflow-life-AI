@@ -34,7 +34,8 @@ public class StudentDetailActivity extends AppCompatActivity {
         if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         TextView tvName = findViewById(R.id.tvDetailName);
-        TextView tvPhone = findViewById(R.id.tvDetailPhone);
+        TextView tvPhone = findViewById(R.id.tvDetailParentPhone);
+        TextView tvParentEmail = findViewById(R.id.tvDetailParentEmail);
         TextView tvId = findViewById(R.id.tvDetailId);
         RecyclerView rv = findViewById(R.id.recyclerImages);
         rv.setLayoutManager(new GridLayoutManager(this, 2));
@@ -50,10 +51,12 @@ public class StudentDetailActivity extends AppCompatActivity {
 
         String name = getIntent().getStringExtra("student_name");
         String phone = getIntent().getStringExtra("student_phone");
+        String email = getIntent().getStringExtra("student_email");
         String id = getIntent().getStringExtra("student_id");
 
         tvName.setText(name != null ? name : "");
         tvPhone.setText(phone != null ? phone : "");
+        tvParentEmail.setText(email != null ? email : "");
         tvId.setText(id != null ? id : "");
 
         // load images from filesDir/students/{sanitized_name}
@@ -112,32 +115,33 @@ public class StudentDetailActivity extends AppCompatActivity {
             if (csv.exists()) {
                 try (BufferedReader br = new BufferedReader(new FileReader(csv))) {
                     String line;
-                    Integer studentFaceId = null;
-                    try {
-                        if (studentIdStr != null && !studentIdStr.isEmpty()) studentFaceId = Integer.parseInt(studentIdStr);
-                    } catch (Exception ignored) {}
 
                     while ((line = br.readLine()) != null) {
-                        // format: ts,faceId,label,confidence,imgName
-                        String[] parts = line.split(",", 5);
-                        if (parts.length >= 5) {
+                        // new format: ts,studentId,faceId,label,confidence,imgName
+                        String[] parts = line.split(",", 6);
+                        if (parts.length >= 6) {
                             String ts = parts[0];
+                            String sid = parts[1];
                             int fid = 0;
-                            try { fid = Integer.parseInt(parts[1]); } catch (Exception ignored) {}
-                            String label = parts[2];
+                            try { fid = Integer.parseInt(parts[2]); } catch (Exception ignored) {}
+                            String label = parts[3];
                             float conf = 0f;
-                            try { conf = Float.parseFloat(parts[3]); } catch (Exception ignored) {}
-                            String img = parts[4];
+                            try { conf = Float.parseFloat(parts[4]); } catch (Exception ignored) {}
+                            String img = parts[5];
 
                             boolean include = false;
-                            // if student provided a numeric ID and it matches faceId, accept
-                            if (studentFaceId != null && studentFaceId == fid) {
+                            // if student id matches the event's sid, include
+                            if (studentIdStr != null && !studentIdStr.isEmpty() && studentIdStr.equals(sid)) {
                                 include = true;
                             }
 
                             // otherwise try to compare the event image to student's saved images
                             if (!include && studentImages != null && !studentImages.isEmpty()) {
+                                // try both base/img and base/studentFolder/img
                                 File eventImgFile = new File(base, img);
+                                if (!eventImgFile.exists()) {
+                                    eventImgFile = new File(new File(base, studentFolderName), img);
+                                }
                                 if (eventImgFile.exists()) {
                                     try {
                                         BitmapFactory.Options opts = new BitmapFactory.Options();
@@ -163,7 +167,8 @@ public class StudentDetailActivity extends AppCompatActivity {
                             }
 
                             if (include) {
-                                list.add(new HistoryEvent(ts, fid, label, conf, img));
+                                HistoryEvent he = new HistoryEvent(ts, sid, fid, label, conf, img);
+                                list.add(he);
                             }
                         }
                     }

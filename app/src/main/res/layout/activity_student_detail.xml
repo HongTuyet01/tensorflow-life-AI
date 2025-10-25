@@ -31,11 +31,51 @@
             android:textStyle="bold"
             android:textSize="20sp" />
 
-        <TextView
-            android:id="@+id/tvDetailPhone"
+        <!-- Parent phone (labeled row) -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" />
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:id="@+id/labelParentPhone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_parent_phone"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDetailParentPhone"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="" />
+        </LinearLayout>
+
+        <!-- Parent email (labeled row) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:id="@+id/labelParentEmail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_parent_email"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDetailParentEmail"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvDetailId"

@@ -18,11 +18,33 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
+    <!-- SearchView to filter students by name -->
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/searchView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:queryHint="Tìm theo tên học sinh"
+        android:layout_margin="8dp"
+        android:iconifiedByDefault="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerHistory"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="?attr/actionBarSize"
-        android:padding="8dp" />
+        android:padding="8dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        android:layout_marginTop="72dp" />
+
+    <!-- Floating Action Button for statistics (day/week/month) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabStats"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Thống kê"
+        app:srcCompat="@android:drawable/ic_menu_sort_by_size"
+        app:layout_anchor="@id/recyclerHistory"
+        app:layout_anchorGravity="bottom|end"
+        android:layout_margin="16dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

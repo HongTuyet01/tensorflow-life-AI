@@ -5,7 +5,6 @@
     <string name="label_neutral">Bình thường</string>
     <string name="label_happy">Vui</string>
     <string name="label_fear">Sợ hãi</string>
-    <string name="label_disgust">Ghê tởm</string>
+    <string name="label_disgust">Kinh hãi</string>
     <string name="label_angry">Tức giận</string>
 </resources>
-

@@ -71,18 +71,20 @@ public class FaceOverlayView extends View {
         public final int id;
         public final String displayName; // student name or null
         public final String studentId; // optional student id
+        public final float matchScore; // average MSE score (lower is better)
 
         public FaceResult(RectF box, String label, float confidence, int id) {
-            this(box, label, confidence, id, null, null);
+            this(box, label, confidence, id, null, null, Float.MAX_VALUE);
         }
 
-        public FaceResult(RectF box, String label, float confidence, int id, String displayName, String studentId) {
+        public FaceResult(RectF box, String label, float confidence, int id, String displayName, String studentId, float matchScore) {
             this.box = box;
             this.label = label;
             this.confidence = confidence;
             this.id = id;
             this.displayName = displayName;
             this.studentId = studentId;
+            this.matchScore = matchScore;
         }
     }
 }

@@ -81,6 +81,36 @@
                 android:value=".StudentsActivity" />
         </activity>
 
+        <!-- Student detail activity -->
+        <activity
+            android:name=".StudentDetailActivity"
+            android:exported="false"
+            android:parentActivityName=".StudentsActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".StudentsActivity" />
+        </activity>
+
+        <!-- Admin profile activity -->
+        <activity
+            android:name=".AdminProfileActivity"
+            android:exported="false"
+            android:parentActivityName=".SettingsActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".SettingsActivity" />
+        </activity>
+
+        <!-- Chat activity for AI assistant -->
+        <activity
+            android:name=".ChatActivity"
+            android:exported="false"
+            android:parentActivityName=".AboutActivity">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value=".AboutActivity" />
+        </activity>
+
     </application>
 
 </manifest>

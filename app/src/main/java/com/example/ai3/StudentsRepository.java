@@ -31,12 +31,14 @@ public class StudentsRepository {
         public final String name;
         public final String phone;
         public final String id;
+        public final String email;
         public final List<Bitmap> samples = new ArrayList<>();
 
-        public StudentEntry(String name, String phone, String id) {
+        public StudentEntry(String name, String phone, String id, String email) {
             this.name = name;
             this.phone = phone;
             this.id = id;
+            this.email = (email != null) ? email : "";
         }
     }
 
@@ -61,10 +63,12 @@ public class StudentsRepository {
                 String name = o.optString("name");
                 String phone = o.optString("phone");
                 String id = o.optString("id");
-                StudentEntry s = new StudentEntry(name, phone, id);
+                String email = o.optString("email");
+                StudentEntry s = new StudentEntry(name, phone, id, email);
                 students.add(s);
                 if (id != null) byId.put(id, s);
                 loadSamplesForStudent(s);
+                android.util.Log.d(TAG, "reload: loaded student='" + name + "' id='" + id + "' samples=" + s.samples.size());
             }
         } catch (Exception e) {
             Log.w(TAG, "Failed to load students: " + e.getMessage());
@@ -97,29 +101,53 @@ public class StudentsRepository {
         return byId.get(id);
     }
 
-    // Simple matcher: returns best StudentEntry or null if no good match.
-    public synchronized StudentEntry findBestMatch(Bitmap faceBmp) {
+    public static class MatchResult {
+        public final StudentEntry entry;
+        public final float avgMSE;
+
+        public MatchResult(StudentEntry entry, float avgMSE) {
+            this.entry = entry;
+            this.avgMSE = avgMSE;
+        }
+    }
+
+    // New API: return both matched entry and average MSE score for debugging/tuning
+    public synchronized MatchResult findBestMatchWithScore(Bitmap faceBmp) {
         if (faceBmp == null) return null;
         if (students.isEmpty()) return null;
-        // resize faceBmp to small size
         Bitmap probe = Bitmap.createScaledBitmap(faceBmp, 64, 64, true);
-        float bestScore = Float.MAX_VALUE;
         StudentEntry best = null;
+        float bestAvg = Float.MAX_VALUE;
         for (StudentEntry s : students) {
             if (s.samples.isEmpty()) continue;
+            double sum = 0.0;
+            int count = 0;
             for (Bitmap sample : s.samples) {
-                Bitmap sres = Bitmap.createScaledBitmap(sample, 64, 64, true);
-                float mse = computeNormalizedMSE(probe, sres);
-                if (mse < bestScore) {
-                    bestScore = mse;
-                    best = s;
-                }
+                try {
+                    Bitmap sres = Bitmap.createScaledBitmap(sample, 64, 64, true);
+                    float mse = computeNormalizedMSE(probe, sres);
+                    sum += mse;
+                    count++;
+                } catch (Exception ignored) {}
+            }
+            if (count == 0) continue;
+            float avg = (float) (sum / (double) count);
+            if (avg < bestAvg) {
+                bestAvg = avg;
+                best = s;
             }
         }
-        // threshold - tuned for small images; lower is more strict
-        float threshold = 0.025f; // if normalized mse below this, accept
-        if (best != null && bestScore <= threshold) return best;
+        float threshold = 0.18f; // same threshold as findBestMatch
+        android.util.Log.d(TAG, "findBestMatchWithScore: bestAvg=" + bestAvg + " threshold=" + threshold + " best=" + (best != null ? best.name : "null"));
+        if (best != null && bestAvg <= threshold) return new MatchResult(best, bestAvg);
         return null;
+    }
+
+    // keep compatibility: delegate to new method
+    // Simple matcher: returns best StudentEntry or null if no good match.
+    public synchronized StudentEntry findBestMatch(Bitmap faceBmp) {
+        MatchResult mr = findBestMatchWithScore(faceBmp);
+        return (mr != null) ? mr.entry : null;
     }
 
     // normalized MSE between two same-size bitmaps (convert to grayscale)
@@ -148,4 +176,3 @@ public class StudentsRepository {
         }
     }
 }
-

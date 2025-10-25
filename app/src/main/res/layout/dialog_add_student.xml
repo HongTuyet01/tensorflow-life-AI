@@ -20,6 +20,14 @@
         android:layout_marginTop="8dp" />
 
     <EditText
+        android:id="@+id/etStudentEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textEmailAddress"
+        android:hint="Email phụ huynh"
+        android:layout_marginTop="8dp" />
+
+    <EditText
         android:id="@+id/etStudentId"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

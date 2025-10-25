@@ -58,6 +58,7 @@ dependencies {
 
     // CardView (needed for androidx.cardview.widget.CardView attributes)
     implementation("androidx.cardview:cardview:1.0.0")
+    implementation(libs.tensorflow.lite.metadata)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

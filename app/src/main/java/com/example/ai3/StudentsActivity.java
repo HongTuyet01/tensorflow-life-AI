@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.SearchView;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -66,10 +67,29 @@ public class StudentsActivity extends AppCompatActivity {
         adapter = new StudentsAdapter();
         rv.setAdapter(adapter);
 
+        // SearchView - hook up filtering
+        SearchView searchView = findViewById(R.id.searchStudent);
+        if (searchView != null) {
+            searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+                @Override
+                public boolean onQueryTextSubmit(String query) {
+                    adapter.filter(query);
+                    return true;
+                }
+
+                @Override
+                public boolean onQueryTextChange(String newText) {
+                    adapter.filter(newText);
+                    return true;
+                }
+            });
+        }
+
         adapter.setOnItemClickListener(student -> {
             Intent it = new Intent(StudentsActivity.this, StudentDetailActivity.class);
             it.putExtra("student_name", student.name);
             it.putExtra("student_phone", student.phone);
+            it.putExtra("student_email", student.email);
             it.putExtra("student_id", student.id);
             startActivity(it);
         });
@@ -94,7 +114,8 @@ public class StudentsActivity extends AppCompatActivity {
                     String name = o.optString("name");
                     String phone = o.optString("phone");
                     String id = o.optString("id");
-                    out.add(new Student(name, phone, id));
+                    String email = o.optString("email");
+                    out.add(new Student(name, phone, id, email));
                 }
             } catch (Exception ignored) {}
         }
@@ -110,16 +131,24 @@ public class StudentsActivity extends AppCompatActivity {
                 o.put("name", s.name);
                 o.put("phone", s.phone);
                 o.put("id", s.id);
+                o.put("email", s.email);
             } catch (Exception ignored) {}
             arr.put(o);
         }
         sp.edit().putString(KEY_STUDENTS, arr.toString()).apply();
+
+        // notify other components (e.g., MainActivity) that students list changed
+        try {
+            Intent update = new Intent("com.example.ai3.ACTION_STUDENTS_UPDATED");
+            sendBroadcast(update);
+        } catch (Exception ignored) {}
     }
 
     private void showAddDialog() {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_add_student, null);
         EditText etName = dialogView.findViewById(R.id.etStudentName);
         EditText etPhone = dialogView.findViewById(R.id.etStudentPhone);
+        EditText etEmail = dialogView.findViewById(R.id.etStudentEmail);
         EditText etId = dialogView.findViewById(R.id.etStudentId);
 
         new MaterialAlertDialogBuilder(this)
@@ -128,9 +157,14 @@ public class StudentsActivity extends AppCompatActivity {
                 .setPositiveButton("Tiếp tục", (d, which) -> {
                     String name = etName.getText().toString().trim();
                     String phone = etPhone.getText().toString().trim();
+                    String email = etEmail.getText().toString().trim();
                     String id = etId.getText().toString().trim();
                     if (!name.isEmpty()) {
-                        pendingStudent = new Student(name, phone, id);
+                        // If no ID provided, generate a sanitized id from the name to use as stable folder/id
+                        if (id == null || id.isEmpty()) {
+                            id = name.replaceAll("[^a-zA-Z0-9._-]", "_");
+                        }
+                        pendingStudent = new Student(name, phone, id, email);
                         // start capture activity to collect face images; StudentCaptureActivity saves images under name
                         Intent it = new Intent(StudentsActivity.this, StudentCaptureActivity.class);
                         it.putExtra("student_name", name);

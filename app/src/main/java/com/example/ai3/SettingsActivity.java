@@ -1,5 +1,6 @@
 package com.example.ai3;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -41,6 +42,12 @@ public class SettingsActivity extends AppCompatActivity {
         });
         switchAlerts.setOnCheckedChangeListener((buttonView, isChecked) -> {
             sp.edit().putBoolean(KEY_ENABLE_ALERTS, isChecked).apply();
+        });
+
+        // Open Admin profile screen
+        findViewById(R.id.btnOpenAdmin).setOnClickListener(v -> {
+            Intent it = new Intent(SettingsActivity.this, AdminProfileActivity.class);
+            startActivity(it);
         });
     }
 

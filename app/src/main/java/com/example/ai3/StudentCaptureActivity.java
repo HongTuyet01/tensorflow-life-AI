@@ -35,7 +35,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -137,16 +136,57 @@ public class StudentCaptureActivity extends AppCompatActivity {
     }
 
     private void startCamera() {
-        ProcessCameraProvider.getInstance(this).addListener(() -> {
+        // Use the standard ListenableFuture pattern for CameraX initialization
+        final com.google.common.util.concurrent.ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(this);
+        cameraProviderFuture.addListener(() -> {
             try {
-                cameraProvider = ProcessCameraProvider.getInstance(this).get();
+                cameraProvider = cameraProviderFuture.get();
                 Preview preview = new Preview.Builder().build();
+
+                // ensure Preview rotation matches the PreviewView's display
+                try {
+                    if (previewView != null && previewView.getDisplay() != null) {
+                        preview.setTargetRotation(previewView.getDisplay().getRotation());
+                    }
+                } catch (Exception ignored) {}
+
+                // prefer front camera, fall back to back camera if not available
+                CameraSelector frontSelector = new CameraSelector.Builder()
+                        .requireLensFacing(CameraSelector.LENS_FACING_FRONT)
+                        .build();
+
+                CameraSelector backSelector = new CameraSelector.Builder()
+                        .requireLensFacing(CameraSelector.LENS_FACING_BACK)
+                        .build();
+
+                CameraSelector selectorToUse = frontSelector;
+                if (!cameraProvider.hasCamera(frontSelector)) {
+                    Log.w(TAG, "Front camera not available, falling back to back camera");
+                    selectorToUse = backSelector;
+                    runOnUiThread(() -> Toast.makeText(StudentCaptureActivity.this, "Front camera not available — using back camera", Toast.LENGTH_SHORT).show());
+                }
+
                 CameraSelector selector = CameraSelector.DEFAULT_FRONT_CAMERA;
+                // override selector variable with selectorToUse
+                selector = selectorToUse;
                 preview.setSurfaceProvider(previewView.getSurfaceProvider());
                 cameraProvider.unbindAll();
                 cameraProvider.bindToLifecycle(this, selector, preview);
+                Log.d(TAG, "Camera started and bound to lifecycle");
             } catch (ExecutionException | InterruptedException e) {
-                Log.w(TAG, "Camera provider failed: " + e.getMessage());
+                Log.w(TAG, "Camera provider failed: " + e.getMessage(), e);
+                final String msg = "Failed to start camera: " + (e.getMessage() != null ? e.getMessage() : e.toString());
+                runOnUiThread(() -> {
+                    Toast.makeText(StudentCaptureActivity.this, msg, Toast.LENGTH_LONG).show();
+                    try { tvStatus.setText(msg); } catch (Exception ignored) {}
+                });
+            } catch (Exception e) {
+                Log.w(TAG, "Unexpected error while starting camera: " + e.getMessage(), e);
+                final String msg = "Failed to start camera: " + (e.getMessage() != null ? e.getMessage() : e.toString());
+                runOnUiThread(() -> {
+                    Toast.makeText(StudentCaptureActivity.this, msg, Toast.LENGTH_LONG).show();
+                    try { tvStatus.setText(msg); } catch (Exception ignored) {}
+                });
             }
         }, ContextCompat.getMainExecutor(this));
     }
@@ -225,6 +265,19 @@ public class StudentCaptureActivity extends AppCompatActivity {
     private void finishWithResult() {
         // stop auto runnable
         mainHandler.removeCallbacks(autoRunnable);
+        // Ensure background saves have completed before returning result to caller to avoid race where
+        // StudentsActivity/MainActivity reloads students but images are not yet written.
+        try {
+            // submit a no-op task to the bgExecutor and wait for it to run, which implies previous saves finished
+            java.util.concurrent.Future<?> f = bgExecutor.submit(() -> {});
+            try {
+                f.get(2500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (Exception e) {
+                // timeout or interruption - log but continue to return result
+                Log.w(TAG, "finishWithResult: background tasks did not finish in time: " + e.getMessage());
+            }
+        } catch (Exception ignored) {}
+
         Intent it = new Intent();
         it.putExtra("student_name", studentName);
         setResult(RESULT_OK, it);
@@ -248,9 +301,34 @@ public class StudentCaptureActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        try { faceDetector.close(); } catch (Exception ignored) {}
-        mainHandler.removeCallbacks(autoRunnable);
-        bgExecutor.shutdownNow();
-        if (cameraProvider != null) cameraProvider.unbindAll();
+        // stop auto runnable
+        try { mainHandler.removeCallbacks(autoRunnable); } catch (Exception ignored) {}
+
+        // close face detector
+        if (faceDetector != null) {
+            try {
+                faceDetector.close();
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to close face detector: " + e.getMessage(), e);
+            }
+            faceDetector = null;
+        }
+
+        // unbind camera provider
+        if (cameraProvider != null) {
+            try {
+                cameraProvider.unbindAll();
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to unbind camera provider: " + e.getMessage(), e);
+            }
+            cameraProvider = null;
+        }
+
+        // shutdown background executor
+        try {
+            bgExecutor.shutdownNow();
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to shutdown bgExecutor: " + e.getMessage(), e);
+        }
     }
 }

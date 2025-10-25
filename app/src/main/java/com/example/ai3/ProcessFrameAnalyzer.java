@@ -135,8 +135,15 @@ public class ProcessFrameAnalyzer implements ImageAnalysis.Analyzer {
 
                 // attempt to match to known students using studentsRepo
                 StudentsRepository.StudentEntry matched = null;
+                float matchScore = Float.MAX_VALUE;
                 try {
-                    if (studentsRepo != null) matched = studentsRepo.findBestMatch(faceBmp);
+                    if (studentsRepo != null) {
+                        StudentsRepository.MatchResult mr = studentsRepo.findBestMatchWithScore(faceBmp);
+                        if (mr != null) {
+                            matched = mr.entry;
+                            matchScore = mr.avgMSE;
+                        }
+                    }
                 } catch (Exception ignored) {}
                 String displayName = (matched != null) ? matched.name : null;
                 String matchedStudentId = (matched != null) ? matched.id : null;
@@ -147,7 +154,7 @@ public class ProcessFrameAnalyzer implements ImageAnalysis.Analyzer {
                 RectF box = new RectF(left * scaleX, top * scaleY, right * scaleX, bottom * scaleY);
 
                 int faceId = face.getTrackingId() != null ? face.getTrackingId() : (left + top + right + bottom);
-                results.add(new FaceOverlayView.FaceResult(box, label, conf, faceId, displayName, matchedStudentId));
+                results.add(new FaceOverlayView.FaceResult(box, label, conf, faceId, displayName, matchedStudentId, matchScore));
 
                 // Track negative emotions
                 if (isNegativeEmotion(label)) {
@@ -225,20 +232,29 @@ public class ProcessFrameAnalyzer implements ImageAnalysis.Analyzer {
                                     int faceId = face.getTrackingId() != null ? face.getTrackingId() : (left + top + right + bottom);
                                     // try to match student
                                     StudentsRepository.StudentEntry matchedLocal = null;
-                                    try { if (studentsRepo != null) matchedLocal = studentsRepo.findBestMatch(faceBmp); } catch (Exception ignored) {}
-                                    if (historyManager != null) {
-                                        if (matchedLocal != null) historyManager.saveEventForStudent(matchedLocal.id, faceId, label, conf, faceBmp);
-                                        else historyManager.saveEvent(faceId, label, conf, faceBmp);
-                                    }
-                                }
-                            });
-                        })
-                        .addOnFailureListener(e -> Log.w(TAG, "Snapshot face detection failed: " + e.getMessage()));
-            } catch (Exception e) {
-                Log.w(TAG, "captureSnapshot exception: " + e.getMessage());
-            }
-        });
-    }
+                                    float matchedLocalScore = Float.MAX_VALUE;
+                                    try {
+                                        if (studentsRepo != null) {
+                                            StudentsRepository.MatchResult mr = studentsRepo.findBestMatchWithScore(faceBmp);
+                                            if (mr != null) {
+                                                matchedLocal = mr.entry;
+                                                matchedLocalScore = mr.avgMSE;
+                                            }
+                                        }
+                                    } catch (Exception ignored) {}
+                                     if (historyManager != null) {
+                                         if (matchedLocal != null) historyManager.saveEventForStudent(matchedLocal.id, faceId, label, conf, faceBmp);
+                                         else historyManager.saveEvent(faceId, label, conf, faceBmp);
+                                     }
+                                 }
+                             });
+                         })
+                         .addOnFailureListener(e -> Log.w(TAG, "Snapshot face detection failed: " + e.getMessage()));
+             } catch (Exception e) {
+                 Log.w(TAG, "captureSnapshot exception: " + e.getMessage());
+             }
+         });
+     }
 
     public void shutdown() {
         try {

@@ -1,8 +1,11 @@
 package com.example.ai3;
 
 import android.Manifest;
+import android.content.BroadcastReceiver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -138,6 +141,9 @@ public class MainActivity extends AppCompatActivity {
     // Drawer
     private DrawerLayout drawerLayout;
     private NavigationView navigationView;
+
+    // BroadcastReceiver to listen for student updates
+    private BroadcastReceiver studentsUpdatedReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -280,6 +286,20 @@ public class MainActivity extends AppCompatActivity {
         historyManager = new HistoryManager(this);
         // students repository (loads student list and sample images)
         studentsRepo = new StudentsRepository(this);
+        // register receiver so MainActivity reloads students when they're updated elsewhere
+        studentsUpdatedReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                try {
+                    if (studentsRepo != null) {
+                        studentsRepo.reload();
+                        if (tvDebug != null) tvDebug.setText(getString(R.string.debug_created) + " students:" + studentsRepo.getStudents().size());
+                        Toast.makeText(MainActivity.this, "Students list updated", Toast.LENGTH_SHORT).show();
+                    }
+                } catch (Exception ignored) {}
+            }
+        };
+        try { registerReceiver(studentsUpdatedReceiver, new IntentFilter("com.example.ai3.ACTION_STUDENTS_UPDATED")); } catch (Exception ignored) {}
         // load previously selected student id (if any) from SharedPreferences
         try {
             SharedPreferences prefs = getSharedPreferences("ai3_prefs", MODE_PRIVATE);
@@ -373,15 +393,11 @@ public class MainActivity extends AppCompatActivity {
                 }
                 final String label = (best != null) ? best.label : "-";
                 final String emoji = emojiForLabel(label);
-                final String displayName = (best != null && best.displayName != null) ? best.displayName : null;
+                // Always show either the matched student's name or "Người lạ" when no match.
+                final String displayNameOrUnknown = (best != null && best.displayName != null) ? best.displayName : "Người lạ";
                 runOnUiThread(() -> {
-                    // show emotion label and if available show student name
                     String shownLabel = translateLabel(label);
-                    if (displayName != null) {
-                        tvEmotionLabel.setText(displayName + " — " + shownLabel);
-                    } else {
-                        tvEmotionLabel.setText(shownLabel);
-                    }
+                    tvEmotionLabel.setText(displayNameOrUnknown + " — " + shownLabel);
                     tvEmotionEmoji.setText(emoji);
                 });
             });
@@ -810,29 +826,39 @@ public class MainActivity extends AppCompatActivity {
 
                             // attempt to match to known student samples
                             StudentsRepository.StudentEntry matched = null;
+                            float matchedScore = Float.MAX_VALUE;
                             try {
-                                if (studentsRepo != null) matched = studentsRepo.findBestMatch(faceBmp);
+                                if (studentsRepo != null) {
+                                    StudentsRepository.MatchResult mr = studentsRepo.findBestMatchWithScore(faceBmp);
+                                    if (mr != null) {
+                                        matched = mr.entry;
+                                        matchedScore = mr.avgMSE;
+                                    }
+                                }
                             } catch (Exception ignored) {}
-                            Log.i(TAG, "performCapture: matched student=" + (matched != null ? matched.id : "null"));
+                            Log.i(TAG, "performCapture: matched student=" + (matched != null ? matched.id : "null") + " score=" + matchedScore);
 
                             final String finalLabel = label;
                             final float finalConf = conf;
                             final StudentsRepository.StudentEntry finalMatched = matched;
-                            // Ensure a captured image file is written when user presses Capture.
-                            // If a student match exists, save to student history; otherwise save to captures folder.
-                            try {
-                                if (finalMatched != null) {
-                                    Log.i(TAG, "performCapture: saving to student history for id=" + finalMatched.id);
-                                    if (historyManager != null) historyManager.saveEventForStudent(finalMatched.id, -1, finalLabel, finalConf, faceBmp);
-                                } else {
-                                    Log.i(TAG, "performCapture: saving to captures folder");
-                                    // saveCapturedFace writes an image file under filesDir/captures and updates UI via runOnUiThread
-                                    saveCapturedFace(faceBmp, finalLabel, finalConf);
-                                }
-                            } catch (Exception ignored) {}
-                             runOnUiThread(() -> {
-                                 // show results
-                                 if (tvEmotionLabel != null) tvEmotionLabel.setText(translateLabel(finalLabel));
+                            final float finalMatchedScore = matchedScore;
+                             // Ensure a captured image file is written when user presses Capture.
+                             // If a student match exists, save to student history; otherwise save to captures folder.
+                             try {
+                                 if (finalMatched != null) {
+                                     Log.i(TAG, "performCapture: saving to student history for id=" + finalMatched.id);
+                                     if (historyManager != null) historyManager.saveEventForStudent(finalMatched.id, -1, finalLabel, finalConf, faceBmp);
+                                 } else {
+                                     Log.i(TAG, "performCapture: saving to captures folder");
+                                     // saveCapturedFace writes an image file under filesDir/captures and updates UI via runOnUiThread
+                                     saveCapturedFace(faceBmp, finalLabel, finalConf);
+                                 }
+                             } catch (Exception ignored) {}
+                              runOnUiThread(() -> {
+                                 // show results - display matched student name or Người lạ
+                                 String shownLabel = translateLabel(finalLabel);
+                                 String displayNameOrUnknown = (finalMatched != null && finalMatched.name != null) ? finalMatched.name : "Người lạ";
+                                 if (tvEmotionLabel != null) tvEmotionLabel.setText(displayNameOrUnknown + " — " + shownLabel);
                                  if (tvEmotionEmoji != null) tvEmotionEmoji.setText(emojiForLabel(finalLabel));
                                  if (tvNoFaceMsg != null) tvNoFaceMsg.setVisibility(View.GONE);
                                  // store for Done
@@ -913,6 +939,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        try { if (studentsUpdatedReceiver != null) unregisterReceiver(studentsUpdatedReceiver); } catch (Exception ignored) {}
         try { if (captureFaceDetector != null) captureFaceDetector.close(); } catch (Exception ignored) {}
         stopDetection();
         backgroundExecutor.shutdownNow();

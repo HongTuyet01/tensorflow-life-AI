@@ -112,7 +112,25 @@
     <string name="label_neutral">Bình thường</string>
     <string name="label_happy">Vui</string>
     <string name="label_fear">Sợ hãi</string>
-    <string name="label_disgust">Ghê tởm</string>
+    <string name="label_disgust">Kinh hãi</string>
     <string name="label_angry">Tức giận</string>
+
+    <!-- NEW: parent contact labels for student detail -->
+    <string name="label_parent_phone" translatable="false">Số điện thoại phụ huynh:</string>
+    <string name="label_parent_email" translatable="false">Email phụ huynh:</string>
+
+    <!-- NEW: hints and contentDescription used in Students UI -->
+    <string name="hint_student_name" translatable="false">Tên học sinh</string>
+    <string name="hint_student_phone" translatable="false">Số điện thoại phụ huynh</string>
+    <string name="hint_student_email" translatable="false">Email phụ huynh</string>
+    <string name="hint_student_id" translatable="false">Mã số học sinh (ID)</string>
+    <string name="cd_add_student" translatable="false">Thêm học sinh</string>
+    <string name="hint_search_students" translatable="false">Tìm kiếm học sinh (tên, SĐT, ID, email)</string>
+
+    <string name="chat_title" translatable="false">Chatbot trợ giúp</string>
+    <string name="chat_hint" translatable="false">Nhập câu hỏi...</string>
+    <string name="chat_send" translatable="false">Gửi</string>
+
+    <string name="desc_send_alerts" translatable="false">Thống kê và gửi cảnh báo</string>
 
 </resources>

@@ -18,19 +18,49 @@
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <FrameLayout
+    <!-- Main content: two panes on wide screens; stacked on narrow -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="horizontal"
         android:layout_marginTop="?attr/actionBarSize"
-        android:padding="16dp">
+        android:padding="8dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Thông tin ứng dụng"
-            android:textSize="18sp"
-            android:layout_gravity="center" />
+        <!-- Left: list of guide topics -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvGuides"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:padding="8dp" />
 
-    </FrameLayout>
+        <!-- Right: detail panel -->
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvGuideDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Chọn một mục hướng dẫn để xem chi tiết"
+                android:textSize="16sp" />
+
+        </ScrollView>
+
+    </LinearLayout>
+
+    <!-- Chatbot Floating Action Button -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabChatBot"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="Chatbot trợ giúp"
+        app:srcCompat="@android:drawable/ic_dialog_email"
+        app:layout_anchorGravity="bottom|end"
+        android:layout_margin="16dp"
+        app:layout_anchor="@id/rvGuides" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
